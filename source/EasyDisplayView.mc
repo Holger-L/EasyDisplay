@@ -47,6 +47,8 @@ class EasyDisplayView extends WatchUi.WatchFace {
     // bitmap for km and mi 
     var bmKm;
     var bmMi;
+    var xoff=0;   // x-offset for bigger displays
+    var yoff=0;   // y-offset for bigger displays
 
     // return current heart beats or heart rate of last minute or null if older or not measured
     hidden function getHeartRate() {
@@ -228,7 +230,7 @@ class EasyDisplayView extends WatchUi.WatchFace {
         var stat = System.getSystemStats();
         var dev = System.getDeviceSettings();
         var batPercent = stat.battery;
-        var x = 9;
+        var x = 9+xoff;
 
         // delete screen area - not needed - will be cleared on watch - but not in simulator
         //dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
@@ -314,7 +316,7 @@ class EasyDisplayView extends WatchUi.WatchFace {
         if(inLowPower) {return;}
         
         var erg;    
-        var x = 1;  // x position
+        var x = 1+xoff;  // x position
         var info = ActivityMonitor.getInfo();
         var selInf = Application.Storage.getValue(EasyDisplaySettings.INFOTYPE);
 
@@ -338,7 +340,8 @@ class EasyDisplayView extends WatchUi.WatchFace {
         dc.drawText(x,ypos-9,Graphics.FONT_SMALL,getSelectedSeonsorValue(selInf,info),Gfx.TEXT_JUSTIFY_LEFT);
         
         // draw number of steps and distance
-        ypos += (bmHeart.getHeight()+8); x=1;
+        ypos += (bmHeart.getHeight()+8); 
+        x=1+xoff;
         dc.drawBitmap(x,ypos,bmStep); x+=(bmStep.getWidth()+ICONSPACE);
         erg = info.steps;
         if(erg != null) {
@@ -404,7 +407,7 @@ class EasyDisplayView extends WatchUi.WatchFace {
             //dc.setColor(Graphics.COLOR_BLACK,Graphics.COLOR_BLACK);
             //dc.fillRectangle(290,115,59,15);
             dc.setColor(Graphics.COLOR_WHITE,Graphics.COLOR_BLACK);
-            dc.drawText(290,y-dc.getTextDimensions("0",Graphics.FONT_XTINY)[1]-1,Graphics.FONT_XTINY,sec.format("%02d"),Gfx.TEXT_JUSTIFY_LEFT);
+            dc.drawText(290+xoff,y-dc.getTextDimensions("0",Graphics.FONT_XTINY)[1]-1,Graphics.FONT_XTINY,sec.format("%02d"),Gfx.TEXT_JUSTIFY_LEFT);
         }
         
         return y;
@@ -415,9 +418,20 @@ class EasyDisplayView extends WatchUi.WatchFace {
         var isam = 0;
         h1 = 0; h2 = 0; sep=10;
 
+        // convert 24 hour to 12 hour system
+        // 00:00 - 00:59 ->  hour = 12 isam = 1 (00:00 -> 12:00 AM)
+        // 01:00 - 11:59 -> hour += 0 / isam = 1 (05:00 -> 05:00 AM)
+        // 12:00 - 12:59 -> hour += 0 / isam = 2 (12:15 -> 12:15 PM)
+        // 13:00 - 23:59 -> hour -= 12 / isam = 2 (15:00 -> 03:00 PM)
         if(!is24Hour) {
-            if(hr < 12) {isam = 1; }    
-            else { isam = 2; hr -= 12; }
+            if(hr<12) {
+                isam=1; // AM
+                if(hr==0) {hr = 12;}    // only 00:00-00:59 -> 12:00-12:00 AM
+            }
+            else {
+                isam = 2;   // PM
+                if(hr>12) {hr-= 12;}    // 12:00-12:59 remains - only 13:00-23:59 -> 01:00-11:59 PM
+            }
         }
         if(hr >= 0) {
             h1 = hr % 10;
@@ -431,9 +445,9 @@ class EasyDisplayView extends WatchUi.WatchFace {
                 h1+=11; sep+=11; if(h2>0) { h2+=11; }
             }    
         }
-        if(h2>0) { dc.drawBitmap(0,y,bigDigitList[h2]); }   // only show h2 if exist
-        dc.drawBitmap(65,y,bigDigitList[h1]);
-        dc.drawBitmap(130,y,bigDigitList[sep]);
+        if(h2>0) { dc.drawBitmap(0+xoff,y,bigDigitList[h2]); }   // only show h2 if exist
+        dc.drawBitmap(65+xoff,y,bigDigitList[h1]);
+        dc.drawBitmap(130+xoff,y,bigDigitList[sep]);
 
         // draw a.m. or p.m.
         dc.setColor(Graphics.COLOR_LT_GRAY,Graphics.COLOR_BLACK);
@@ -452,10 +466,10 @@ class EasyDisplayView extends WatchUi.WatchFace {
         // if 12hr draw AM or PM as needed
         if(isam > 0) {
             if(isam == 1) { // draw am
-                dc.drawText(293,yp1+yadd,Graphics.FONT_XTINY,"A",Gfx.TEXT_JUSTIFY_LEFT);
+                dc.drawText(293+xoff,yp1+yadd,Graphics.FONT_XTINY,"A",Gfx.TEXT_JUSTIFY_LEFT);
             }
-            else { dc.drawText(293,yp1+yadd,Graphics.FONT_XTINY,"P",Gfx.TEXT_JUSTIFY_LEFT); }
-            dc.drawText(293,yp2+yadd,Graphics.FONT_XTINY,"M",Gfx.TEXT_JUSTIFY_LEFT);
+            else { dc.drawText(293+xoff,yp1+yadd,Graphics.FONT_XTINY,"P",Gfx.TEXT_JUSTIFY_LEFT); }
+            dc.drawText(293+xoff,yp2+yadd,Graphics.FONT_XTINY,"M",Gfx.TEXT_JUSTIFY_LEFT);
         }
     }
 
@@ -472,8 +486,8 @@ class EasyDisplayView extends WatchUi.WatchFace {
             m2+=11;
             if(canBurnIn && toggle) { m1+=11; m2+=11; }
         }
-        dc.drawBitmap(160,y,bigDigitList[m2]);
-        dc.drawBitmap(225,y,bigDigitList[m1]);
+        dc.drawBitmap(160+xoff,y,bigDigitList[m2]);
+        dc.drawBitmap(225+xoff,y,bigDigitList[m1]);
         return y + bigDigitList[m2].getHeight();
     }
 
@@ -510,9 +524,18 @@ class EasyDisplayView extends WatchUi.WatchFace {
     function onUpdate(dc as Dc) as Void {
         var clockTime = System.getClockTime();
         var y = 1;
+
+
         // ---------------- Draw time ------------------------------------
-        if(dcFirst) { dc.clear(); dcFirst=false; }  // on first call clear complete background
-        y = drawTime(dc,y,clockTime.hour,clockTime.min,clockTime.sec) + 10;
+        if(dcFirst) { 
+            dc.clear(); 
+            dcFirst=false;
+            xoff=0; yoff=0;
+            if(dc.getWidth()>320) { xoff = (dc.getWidth()-320)/2;}
+            if(dc.getHeight()>360) { yoff = (dc.getHeight()-360)/2;}
+        }  // on first call clear complete background
+        dc.clear();
+        y = drawTime(dc,y+yoff,clockTime.hour,clockTime.min,clockTime.sec) + 10;
 
         // ---------------- Draw current date -----------------------------
         y = drawDate(dc,y) + 10;   // draw date beginning with line 165     
@@ -520,7 +543,7 @@ class EasyDisplayView extends WatchUi.WatchFace {
         drawSensor(dc,y); // draw sensor data beginning with line 228
         
         // ---------------- Draw status line - at bottom of screen  -------------      
-        drawStatus(dc,dc.getHeight()-batIcon[0].getHeight()-4); // draw status beginning from bottom of screen
+        drawStatus(dc,dc.getHeight()-yoff-batIcon[0].getHeight()-4); // draw status beginning from bottom of screen
     }
 
 
@@ -529,6 +552,7 @@ class EasyDisplayView extends WatchUi.WatchFace {
          inLowPower=false; 
          dcFirst=true;  // when always on clear always on watchface and replace with high power wf
          xadd = 0; yadd = 0;
+         WatchUi.requestUpdate();
     }
 
     // normal operation: screen went blank - only in always on: call onUpdate once a minute (no partial update for seconds)
@@ -537,5 +561,6 @@ class EasyDisplayView extends WatchUi.WatchFace {
         dcFirst=true;   // remove active part of watchface with a clear screen
         xadd = 0; yadd = 0; 
         // onUpdate is now called once a minute - but only if display is always on 
+        WatchUi.requestUpdate();
     }
 }
