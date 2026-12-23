@@ -1,11 +1,10 @@
-# EasyDisplay
-Garmin watch face for venue sq 2
+# Easy Dispay Clock
 
-
-| Date       | Version | Information on Version changes           |
-|:-----------|:--------|:-----------------------------------------|
-| 2024-07-01 | 1.0     | Initial version of face and documentaiton|
-| 2024-07-13 | 1.1     | Add dynamic battery icons, optimize icons|
+| Date       | Version | Information on Version changes             |
+|:-----------|:--------|:-------------------------------------------|
+| 2024-07-01 | 1.0     | Initial version of face and documentaiton  |
+| 2024-07-13 | 1.1     | Add dynamic battery icons, optimize icons  |
+| 2026-23-12 | 1.2     | Fix am/pm error and add additional devices |
 
 
 ## Features
@@ -25,7 +24,9 @@ At the bottom is a status bar that disply battery strength, bluetooth connection
 
 ### Used tools and programming inspirations
 
-- VSCode-win32-x64-1.90.1
+- VSCode-win32-x64-1.151.0
+- Monkey C 1.1.3
+- jdk 27.0.1.1
 - connectiq-sdk-manager for windows [Garmin SDK Website](https://developer.garmin.com/connect-iq/overview)
 - SDK: Connect IQ 7.2.1 (2024-06-26) and watch device (donload with SDK manager)
 - Font: TeX Gyre Adventor for clock numbers [Website TeX Gyre Adventor Font](https://www.gust.org.pl/projects/e-foundry/tex-gyre/adventor)
@@ -87,7 +88,6 @@ In order to publish a watch face I find these three steps useful.
 ![uml1](/garmin_exp_images/uml1.jpg)
 ![uml2](/garmin_exp_images/uml2.jpg)
 
-### mermaid class diagram - not supported on github
 ::: mermaid
 classDiagram
 AppBase <|-- EasyDisplayApp
